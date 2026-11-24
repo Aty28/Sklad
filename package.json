@@ -1,0 +1,17 @@
+{
+  "name": "sklad",
+  "version": "1.0.0",
+  "description": "Система за следене и управление на складови наличности",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}
