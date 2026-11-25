@@ -1,0 +1,268 @@
+/* ===== Общи ===== */
+:root {
+    --primary: #2563eb;
+    --danger: #dc2626;
+    --success: #16a34a;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --low-bg: #fee2e2;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+}
+
+main {
+    max-width: 1200px;
+    margin: 24px auto;
+    padding: 0 16px;
+}
+
+/* ===== Заглавна част ===== */
+header {
+    background: var(--primary);
+    color: white;
+    padding: 20px 32px;
+}
+
+header h1 {
+    margin: 0;
+}
+
+header p {
+    margin: 4px 0 0;
+    opacity: 0.85;
+}
+
+/* ===== Статистика ===== */
+.stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.stat-card {
+    display: flex;
+    flex-direction: column;
+    background: var(--card);
+    border-radius: 10px;
+    padding: 16px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.stat-label {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.stat-value {
+    font-size: 26px;
+    font-weight: bold;
+    margin-top: 4px;
+}
+
+.stat-card.warning .stat-value {
+    color: var(--danger);
+}
+
+/* ===== Подредба: форма вляво, таблица вдясно ===== */
+.layout {
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+}
+
+.card {
+    background: var(--card);
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.card h2 {
+    margin-top: 0;
+}
+
+/* ===== Форма ===== */
+form label {
+    display: block;
+    margin-bottom: 12px;
+    font-size: 14px;
+    color: var(--muted);
+}
+
+input,
+select {
+    width: 100%;
+    padding: 8px 10px;
+    margin-top: 4px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 15px;
+    font-family: inherit;
+}
+
+input:focus,
+select:focus {
+    outline: 2px solid var(--primary);
+    border-color: transparent;
+}
+
+.form-buttons {
+    display: flex;
+    gap: 8px;
+}
+
+/* ===== Бутони ===== */
+.btn {
+    padding: 8px 14px;
+    border: none;
+    border-radius: 6px;
+    background: var(--border);
+    color: var(--text);
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.btn:hover {
+    filter: brightness(0.92);
+}
+
+.btn-primary {
+    background: var(--primary);
+    color: white;
+}
+
+.btn-danger {
+    background: var(--danger);
+    color: white;
+}
+
+.btn-small {
+    padding: 4px 10px;
+}
+
+/* ===== Филтри ===== */
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.filters input[type="search"] {
+    flex: 1;
+    min-width: 180px;
+    margin: 0;
+}
+
+.filters select {
+    width: auto;
+    margin: 0;
+}
+
+.checkbox {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+.checkbox input {
+    width: auto;
+    margin: 0;
+}
+
+/* ===== Таблица ===== */
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th,
+td {
+    padding: 10px 8px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+}
+
+th {
+    font-size: 13px;
+    color: var(--muted);
+    text-transform: uppercase;
+}
+
+/* Ред с ниска наличност */
+tr.low {
+    background: var(--low-bg);
+}
+
+tr.low .qty-value {
+    color: var(--danger);
+    font-weight: bold;
+}
+
+.qty,
+.actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.qty-value {
+    min-width: 32px;
+    text-align: center;
+}
+
+.empty {
+    text-align: center;
+    color: var(--muted);
+    padding: 24px;
+}
+
+/* ===== Съобщение ===== */
+.message {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    padding: 12px 20px;
+    border-radius: 8px;
+    background: var(--success);
+    color: white;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.message.error {
+    background: var(--danger);
+}
+
+/* Помощен клас за скриване на елементи */
+.hidden {
+    display: none;
+}
+
+/* ===== По-малки екрани ===== */
+@media (max-width: 900px) {
+    .layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
