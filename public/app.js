@@ -56,7 +56,7 @@ function escapeHtml(text) {
 let messageTimer;
 function showMessage(text, type = 'success') {
     messageBox.textContent = text;
-    messageBox.className = 'message' + type // махаме 'хидден', добавяме типа
+    messageBox.className = 'message ' + type // махаме 'хидден', добавяме типа
     clearTimeout(messageTimer);
     messageTimer = setTimeout(() => messageBox.classList.add('hidden'), 3000);
 }
@@ -110,14 +110,14 @@ function renderTable(list) {
 
     tableBody.innerHTML = list
     .map( (p) => `
-        <tr class=${isLowStock(p) ? 'low': ''}">
+        <tr class="${isLowStock(p) ? 'low': ''}">
             <td>${escapeHtml(p.name)}</td>
             <td>${escapeHtml(p.category)}</td>
             <td>
                 <div class="qty">
                     <button class="btn btn-small" data-action="minus" data-id="${p.id}">-</button>
                     <span class="qty-value">${p.quantity}</span>
-                    <button class="btn btn-small" data-action="pllus" data-id="${p.id}">+</button>
+                    <button class="btn btn-small" data-action="plus" data-id="${p.id}">+</button>
                 </div>
             </td>
             <td>${escapeHtml(p.price)}</td>
