@@ -23,7 +23,7 @@ body {
 }
 
 main {
-    max-width: 1200px;
+    max-width: 1400px;
     margin: 24px auto;
     padding: 0 16px;
 }
@@ -205,6 +205,12 @@ td {
     white-space: nowrap;
 }
 
+/* Името и категорията се пренасят на нов ред, когато няма място */
+td:nth-child(1),
+td:nth-child(2) {
+    white-space: normal;
+}
+
 th {
     font-size: 13px;
     color: var(--muted);
@@ -261,7 +267,7 @@ tr.low .qty-value {
 }
 
 /* ===== По-малки екрани ===== */
-@media (max-width: 900px) {
+@media (max-width: 1100px) {
     .layout {
         grid-template-columns: minmax(0, 1fr);
     }

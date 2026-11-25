@@ -37,7 +37,7 @@ const statLow = document.querySelector('#stat-low');
 // ------------ Помощни функции ------------
 // Форматиране на число като цена 12.5 -> "12.50 €"
 function formatPrice(value) {
-    return value.toFixed(2) + '€';
+    return value.toFixed(2) + ' €';
 }
 
 // Проверка на наличност дали е под минималната
@@ -120,8 +120,8 @@ function renderTable(list) {
                     <button class="btn btn-small" data-action="plus" data-id="${p.id}">+</button>
                 </div>
             </td>
-            <td>${escapeHtml(p.price)}</td>
-            <td>${escapeHtml(p.price * p.quantity)}</td>
+            <td>${formatPrice(p.price)}</td>
+            <td>${formatPrice(p.price * p.quantity)}</td>
             <td>
                 <div class="actions">
                     <button class="btn btn-small" data-action="edit" data-id="${p.id}">Редакция</button>
