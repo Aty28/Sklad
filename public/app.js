@@ -72,7 +72,7 @@ async function request(url, method = 'GET', data) {
     };
 
     if (data) {
-        options.body = JSON.stringify(data); // JS обект -> JSON текст
+        options.body = escapeHtml(JSON.stringify(data)); // JS обект -> JSON текст
     }
 
     const response = await fetch(url, options);
@@ -98,19 +98,21 @@ async function loadProducts() {
 
 // Обновява всичко, което се вижда на страницата
 function render() {
-    renderTable(products);
+    renderTable(getFilteredProducts());
+    renderStats();
+    renderCategories();
 }
 
 // Рисува редовете на таблицата от масив с продукти
 function renderTable(list) {
     if (list.length === 0) {
-        tableBody.innerHTML = '<tr><td colspan="6" class="empty">Няма продукти за показване.</td></tr>'
+        tableBody.innerHTML = '<tr><td colspan="6" class="empty">Няма продукти за показване.</td></tr>';
         return;
     }
 
     tableBody.innerHTML = list
-    .map( (p) => `
-        <tr class="${isLowStock(p) ? 'low': ''}">
+        .map((p) => `
+        <tr class="${isLowStock(p) ? 'low' : ''}">
             <td>${escapeHtml(p.name)}</td>
             <td>${escapeHtml(p.category)}</td>
             <td>
@@ -131,6 +133,153 @@ function renderTable(list) {
         </tr>
     `).join('');
 }
+
+// Форма за добавяне и редакция
+function getFormData() {
+    return {
+        name: nameInput.value.trim(),
+        category: categoryInput.value.trim(),
+        quantity: Number(quantityInput.value),
+        price: Number(priceInput.value),
+        min_quantity: Number(minQuantityInput.value),
+    };
+}
+
+// връща формата в начално състояние (режим "Нов продукт")
+function resetForm() {
+    form.reset();
+    editingId = null;
+    formTitle.textContent = "Нов продукт";
+    saveBtn.textContent = 'Добави';
+    cancelBtn.classList.add('hidden');
+}
+
+
+// ------------ бутони в таблицата ------------ 
+// Събитие "submit" - натискане на бутон добави/запис
+form.addEventListener('submit', async (event) => {
+    event.preventDefault(); // спираме презареждането на страницата
+    const data = getFormData();
+
+    try {
+        if (editingId === null) {
+            await request(`${API_URL}/`, 'POST', data);
+            showMessage('Продуктът е добавен.');
+        } else {
+            await request(`${API_URL}/${editingId}`, 'PUT', data);
+            showMessage('Промените са запазени.')
+        }
+    } catch (error) {
+        showMessage(error.message, 'error');
+    }
+});
+
+// бутон за "Отказ" 
+cancelBtn.addEventListener('click', resetForm);
+
+// попълване на формата с данните на рподукта и я превключва в режим на редакция
+function startEdit(id) {
+    const product = products.find((p) => p.id === id);
+    if (!product) return;
+
+    editingId = id;
+    nameInput.value = product.name;
+    categoryInput.value = product.category;
+    quantityInput.value = product.quantity;
+    priceInput.value = product.price;
+    minQuantityInput.value = product.min_quantity;
+    formTitle.textContent = 'Редакция на продукт';
+    saveBtn.textContent = 'Запази';
+    cancelBtn.classList.remove('hidden');
+    nameInput.focus();
+}
+
+// Изтриване на продукт
+async function deleteProduct(id) {
+    const product = products.find((p) => p.id === id);
+    if (!confirm(`Да изтрия ли "${product.name}"?`)) return;
+
+    try {
+        await request(`${API_URL}/${id}`, 'DELETE');
+        showMessage('Продуктът е изтрит.');
+        if (editingId === id) resetForm();
+        await loadProducts();
+    } catch (error) {
+        showMessage(error.message, 'error');
+    }
+}
+
+// променя количеството с +1 или -1 за доставка или продажба
+async function changeQuantity(id, change) {
+    try {
+        const updated = await request(`${API_URL}/${id}/quantity`, 'PATCH', { change });
+        // ако същият продукт е отворен за редакция ще обновим и полето във формата
+        if (editingId === id) quantityInput.value = updated.quantity;
+        await loadProducts();
+    } catch (error) {
+        showMessage(error.message, 'error');
+    }
+}
+
+// делефиране на събития: един слушател за 'click' върху цялата траблица
+// по атрибутите data-action и data-id разбираме кой бутон е натиснат
+tableBody.addEventListener('click', (event) => {
+    const button = event.target.closest('button');
+    if (!button) return; //кликнато е извън бутон
+
+    const id = Number(button.dataset.id);
+    const action = button.dataset.action;
+    if (action === 'edit') startEdit(id);
+    else if (action === 'delete') deleteProduct(id);
+    else if (action === 'plus') changeQuantity(id, 1);
+    else if (action === 'minus') changeQuantity(id, -1);
+});
+
+// ------------ статистика, категории и филтри ------------ 
+function renderStats() {
+    const totalItems = products.reduce((sum, p) => sum + p.quantity, 0);
+    const totalValue = products.reduce((sum, p) => sum + p.quantity * p.price, 0);
+    const lowCount = products.filter(isLowStock).length;
+
+    statProducts.textContent = products.length;
+    statItems.textContent = totalItems;
+    statValue.textContent = formatPrice(totalValue);
+    statLow.textContent = lowCount;
+}
+
+// попълване на категориите във филтъра и в подсказките на формата
+function renderCategories() {
+    const categories = [... new Set(products.map((p) => p.category))].sort();
+    const selected = categoryFilter.value;
+
+    categoryFilter.innerHTML = '<option value="">Всички категории</option>'
+    categoryListInput.innerHTML = '';
+    categories.forEach((category) => {
+        categoryFilter.append(new Option(category, category));
+        categoryListInput.append(new Option(category, category));
+    });
+
+    if (categories.includes(selected)) categoryFilter.value = selected;
+}
+
+// връща продуктите, които отговарят на търсенето и филтрите
+function getFilteredProducts() {
+    const search = searchInput.value.trim().toLowerCase();
+    const category = categoryFilter.value;
+    const lowOnly = lowOnlyCheckBox.checked;
+
+    return products.filter((p) => {
+        if (search && !p.name.toLowerCase().includes(search)) return false;
+        if (category && p.category !== category) return false;
+        if (lowOnly && !isLowStock(p)) return false;
+        return true;
+    });
+}
+
+// при всяка промяна на филтрите рисуваме страницата наново
+searchInput.addEventListener('input', render);
+categoryFilter.addEventListener('change', render);
+lowOnlyCheckBox.addEventListener('change', render);
 
 // ------------ СТАРТ ------------
 // При стартиране на страницата зареждаме продуктите от сървъра
